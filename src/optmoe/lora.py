@@ -439,6 +439,15 @@ def register_layer(experts, cache):
     _register_layer(experts, cache)
 
 
+def unregister_layer(experts) -> bool:
+    """Drop a layer from the registry, which holds it and its cache strongly (an
+    ``Nvfp4LoraExperts`` also owns the packed base on the GPU). Call it once no graph that used
+    the layer can still run its backward. A later forward registers the layer again. Returns
+    whether the layer was registered."""
+    experts.registered_cache = None
+    return _LAYERS.pop(experts.key, None) is not None
+
+
 @torch.library.custom_op(FORWARD_OP, mutates_args=())
 def lora_forward(
     x: torch.Tensor,

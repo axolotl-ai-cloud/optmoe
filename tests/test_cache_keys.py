@@ -9,6 +9,7 @@ from types import SimpleNamespace
 
 import torch
 from optmoe import prepare
+from optmoe import lora
 from optmoe.lora import MergedWeightCache
 
 _KEYS = itertools.count()
@@ -63,3 +64,18 @@ def test_prepared_key_follows_the_kernel_selectors(monkeypatch):
     assert ("OPTMOE_LORA_WGRAD", "grouped") in changed
     monkeypatch.setenv("UNRELATED", "1")
     assert prepare._selectors() == changed
+
+
+def test_unregister_layer_drops_only_that_layer():
+    kept, dropped = _Experts(), _Experts()
+    cache = MergedWeightCache(mode="all")
+    for experts in (kept, dropped):
+        lora.register_layer(experts, cache)
+    try:
+        assert lora.unregister_layer(dropped)
+        assert dropped.key not in lora._LAYERS
+        assert dropped.registered_cache is None
+        assert lora._LAYERS[kept.key] == (kept, cache)
+        assert not lora.unregister_layer(dropped)
+    finally:
+        lora.unregister_layer(kept)
