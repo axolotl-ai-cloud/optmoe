@@ -41,6 +41,7 @@ from .lora import (  # noqa: F401
     merged_cache_mode,
     padded_offsets,
     register_layer,
+    unregister_layer,
 )
 from .persistent_backward import owned_backward_ring_tokens
 from .prepare import BACKWARD, launch

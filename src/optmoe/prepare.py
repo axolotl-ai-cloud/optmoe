@@ -199,8 +199,7 @@ def prepare(
     torch.autograd.grad(y, inputs, dy)
     del x, scores, inputs, y, dy
     if experts is not None:
-        lora._LAYERS.pop(getattr(experts, "key", None), None)
-        experts.registered_cache = None
+        lora.unregister_layer(experts)
     if stored is None:
         moe._stored = None
     invalidate_weight_caches()
